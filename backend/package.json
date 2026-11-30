@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
+    "postinstall": "npm run build",
     "test": "npm run build && node --test dist/services/balanceService.test.js",
     "start": "node dist/server.js"
   },

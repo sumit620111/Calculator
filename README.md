@@ -143,7 +143,7 @@ Invalid MongoDB ObjectIds, non-member references, invalid money amounts, and mis
 
 1. Push the project to GitHub and create a Render **Web Service** from that repository.
 2. Set **Root Directory** to `backend`.
-3. Set **Build Command** to `npm ci --include=dev && npm run build`; set **Start Command** to `npm start`. The backend build runs from `backend` and writes the entry point to `backend/dist/server.js`.
+3. Set **Build Command** to `npm ci`; set **Start Command** to `npm start`. The backend's `postinstall` script runs the TypeScript build during installation, so even an `npm install` build command generates `backend/dist/server.js`. The backend `.npmrc` ensures compiler dependencies are installed when `NODE_ENV=production`.
 4. Add `MONGODB_URI`, a strong random `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL=<your exact Vercel origin>`, and optionally `CORS_ORIGINS=<other exact trusted origins>` in Render’s environment settings. Do not include a path in an origin.
 5. After deploy, verify `https://<your-render-service>/api/health` reports a connected database.
 
