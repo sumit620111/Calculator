@@ -10,6 +10,7 @@ import authRoutes from './routes/authRoutes';
 const app = express();
 const configuredOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
+  'https://calculator-topaz-mu-52.vercel.app',
   ...(process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean),
 ];
 
@@ -25,6 +26,15 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '100kb' }));
 
+app.get('/', (_req, res) => {
+  res.json({ message: 'Calculator API is running' });
+});
+app.get('/health', (_req, res) => {
+  res.json({
+    status: 'success',
+    message: 'Calculator backend is running',
+  });
+});
 app.get('/api/health', (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({

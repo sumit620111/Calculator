@@ -114,7 +114,9 @@ Never put `MONGODB_URI` or `JWT_SECRET` in a frontend variable or commit real `.
 
 ## API endpoints
 
-All routes are prefixed with `/api`. JSON errors include a `message`. Group, expense, balance, and settlement endpoints require `Authorization: Bearer <token>`.
+`GET /` returns `{ "message": "Calculator API is running" }`. `GET /health` returns the liveness response without requiring MongoDB. `GET /api/health` reports database readiness and returns 503 until MongoDB connects.
+
+All application endpoints below are relative to `/api`. JSON errors include a `message`. Group, expense, balance, and settlement endpoints require `Authorization: Bearer <token>`.
 
 | Method | Path | Purpose |
 |---|---|---|
