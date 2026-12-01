@@ -114,7 +114,7 @@ Never put `MONGODB_URI` or `JWT_SECRET` in a frontend variable or commit real `.
 
 ## API endpoints
 
-`GET /` returns `{ "message": "Calculator API is running" }`. `GET /health` returns the liveness response without requiring MongoDB. `GET /api/health` reports database readiness and returns 503 until MongoDB connects.
+`GET /` redirects to the Vercel frontend configured by `FRONTEND_URL` (or the project’s deployed Vercel URL when unset). `GET /health` returns the liveness response without requiring MongoDB. `GET /api/health` reports database readiness and returns 503 until MongoDB connects.
 
 All application endpoints below are relative to `/api`. JSON errors include a `message`. Group, expense, balance, and settlement endpoints require `Authorization: Bearer <token>`.
 
@@ -152,7 +152,7 @@ Invalid MongoDB ObjectIds, non-member references, invalid money amounts, and mis
 ### Vercel frontend
 
 1. Import the GitHub repository as a Vercel project and set **Root Directory** to `frontend`.
-2. Set `VITE_API_URL=https://<your-render-service>/api` in Vercel’s project environment variables.
+2. The production frontend defaults to `https://calculator-1-hj5d.onrender.com/api`. If using a different backend, set `VITE_API_URL=https://<your-render-service>/api` in Vercel’s project environment variables.
 3. Deploy. Vite’s static output is `dist`; Vercel’s Vite framework preset detects the build. `frontend/vercel.json` rewrites client-side React Router URLs to the app entry point, including on refresh.
 4. Add the deployed Vercel origin to the Render `FRONTEND_URL` or `CORS_ORIGINS`, then redeploy the backend if needed.
 5. Verify the app can list groups and create a test group. Remove test data when finished.

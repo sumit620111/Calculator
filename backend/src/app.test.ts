@@ -21,10 +21,13 @@ after(async () => {
   });
 });
 
-test('GET / returns the API welcome message', async () => {
-  const response = await fetch(await baseUrl);
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { message: 'Calculator API is running' });
+test('GET / redirects to the deployed frontend', async () => {
+  const response = await fetch(await baseUrl, { redirect: 'manual' });
+  assert.equal(response.status, 302);
+  assert.equal(
+    response.headers.get('location'),
+    process.env.FRONTEND_URL || 'https://calculator-topaz-mu-52.vercel.app',
+  );
 });
 
 test('GET /health returns the requested health response', async () => {
@@ -37,7 +40,7 @@ test('GET /health returns the requested health response', async () => {
 });
 
 test('CORS allows the deployed Vercel frontend origin', async () => {
-  const response = await fetch(await baseUrl, {
+  const response = await fetch(`${await baseUrl}/health`, {
     headers: { Origin: 'https://calculator-topaz-mu-52.vercel.app' },
   });
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://calculator-topaz-mu-52.vercel.app');

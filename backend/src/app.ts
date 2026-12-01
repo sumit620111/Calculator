@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/authRoutes';
 
 const app = express();
+const frontendUrl = process.env.FRONTEND_URL || 'https://calculator-topaz-mu-52.vercel.app';
 const configuredOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
   'https://calculator-topaz-mu-52.vercel.app',
@@ -27,7 +28,7 @@ app.use(cors({
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/', (_req, res) => {
-  res.json({ message: 'Calculator API is running' });
+  res.redirect(302, frontendUrl);
 });
 app.get('/health', (_req, res) => {
   res.json({
