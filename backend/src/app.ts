@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
+import path from 'node:path';
 import expenseRoutes from './routes/expenseRoutes';
 import groupRoutes from './routes/groupRoutes';
 import settlementRoutes from './routes/settlementRoutes';
@@ -8,10 +9,9 @@ import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/authRoutes';
 
 const app = express();
-const frontendUrl = process.env.FRONTEND_URL || 'https://calculator-topaz-mu-52.vercel.app';
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
 const configuredOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
-  'https://calculator-topaz-mu-52.vercel.app',
   ...(process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean),
 ];
 
@@ -27,9 +27,6 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '100kb' }));
 
-app.get('/', (_req, res) => {
-  res.redirect(302, frontendUrl);
-});
 app.get('/health', (_req, res) => {
   res.json({
     status: 'success',
@@ -54,7 +51,21 @@ app.use('/api/auth', authRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/settlements', settlementRoutes);
-app.use((_req, res) => res.status(404).json({ message: 'API route not found.' }));
+app.use('/api', (_req, res) => res.status(404).json({ message: 'API route not found.' }));
+app.get('/', (_req, res) => {
+  const frontendUrl = process.env.FRONTEND_URL;
+  if (!frontendUrl) {
+    res.status(500).json({ message: 'Frontend URL is not configured.' });
+    return;
+  }
+  res.redirect(302, frontendUrl);
+});
+app.use(express.static(frontendDistPath, { index: false }));
+app.get('*', (_req, res, next) => {
+  res.sendFile(path.join(frontendDistPath, 'index.html'), (error) => {
+    if (error) next(error);
+  });
+});
 app.use(errorHandler);
 
 export default app;
